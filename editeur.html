@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Éditeur de contenu (usage privé) — GST Black Clover RP</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+* { box-sizing: border-box; }
+:root {
+  --void: #06060e; --void-card: #101020; --line: rgba(237,231,216,0.12);
+  --parchment: #ede7d8; --parchment-dim: #9b96a8; --ember: #c9974e; --red: #F2617E; --green: #4ADE80;
+}
+body { margin:0; background:var(--void); color:var(--parchment); font-family:'Outfit',sans-serif; line-height:1.5; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 40px 24px 60px; }
+h1 { font-size: 24px; margin: 0 0 6px; }
+h1 span { color: var(--ember); }
+.warning { background: rgba(201,151,78,.1); border: 1px dashed rgba(201,151,78,.5); border-radius: 10px; padding: 16px 18px; font-size: 13.5px; color: var(--parchment-dim); margin: 18px 0 16px; line-height: 1.6; }
+.warning b { color: var(--parchment); }
+#loadStatus { font-family: 'Space Mono', monospace; font-size: 11.5px; padding: 10px 14px; border-radius: 8px; margin-bottom: 24px; }
+#loadStatus.ok { background: rgba(74,222,128,.1); border: 1px solid rgba(74,222,128,.3); color: var(--green); }
+#loadStatus.error { background: rgba(242,97,126,.1); border: 1px solid rgba(242,97,126,.4); color: var(--red); }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; position: sticky; top: 0; background: var(--void); padding: 12px 0; z-index: 10; border-bottom: 1px solid var(--line); }
+.tabs button { font-family: 'Space Mono', monospace; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; padding: 9px 16px; border-radius: 100px; border: 1px solid var(--line); background: var(--void-card); color: var(--parchment-dim); cursor: pointer; transition: all .2s; }
+.tabs button.active { background: var(--ember); color: var(--void); border-color: var(--ember); }
+.tabs button:hover:not(.active) { border-color: var(--ember); color: var(--parchment); }
+.panel { display: none; }
+.panel.active-panel { display: block; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-family: 'Space Mono', monospace; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--parchment-dim); margin-bottom: 6px; }
+.field input, .field textarea { width: 100%; background: var(--void-card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--parchment); font-family: 'Outfit', sans-serif; font-size: 14px; }
+.field textarea { min-height: 60px; resize: vertical; }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--ember); }
+details.accordion { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; background: var(--void-card); overflow: hidden; }
+details.accordion summary { padding: 14px 18px; cursor: pointer; font-weight: 600; font-size: 14.5px; list-style: none; }
+details.accordion summary::-webkit-details-marker { display: none; }
+details.accordion summary::before { content: '▸ '; color: var(--ember); }
+details.accordion[open] summary::before { content: '▾ '; }
+.accordion-body { padding: 4px 18px 18px; border-top: 1px solid var(--line); }
+.rarity-edit-title { font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ember); margin: 26px 0 14px; }
+.rarity-edit-title:first-child { margin-top: 0; }
+.role-edit-block { margin-bottom: 16px; padding-bottom: 4px; }
+.role-edit-title { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--parchment-dim); margin-bottom: 8px; }
+.generate-zone { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--line); text-align: center; }
+.download-btn { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 13px 28px; border-radius: 100px; background: var(--ember); color: var(--void); border: none; cursor: pointer; }
+.download-btn:hover { opacity: .9; }
+.download-btn.secondary { background: var(--void-card); color: var(--parchment); border: 1px solid var(--line); }
+#downloadStatus { display: block; font-size: 12.5px; color: var(--parchment-dim); margin-top: 12px; }
+#downloadStatus.is-error { color: var(--red); }
+#downloadStatus.is-ok { color: var(--green); }
+.output-section { display: none; margin-top: 22px; text-align: left; }
+.output-section textarea { width: 100%; height: 340px; font-family: 'Space Mono', monospace; font-size: 11px; background: var(--void-card); border: 1px solid var(--ember); border-radius: 8px; padding: 14px; color: var(--parchment); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Éditeur de contenu — <span>GST Black Clover RP</span></h1>
+  <div id="loadStatus">Chargement des données…</div>
+  <div class="warning">
+    <b>Outil privé, pour vous uniquement.</b> Modifiez les champs ci-dessous, puis en bas de
+    page cliquez sur « Générer data.js ». Le fichier est copié dans un champ de texte que
+    vous copiez-collez dans <code>js/data.js</code> (à la place de tout le contenu actuel),
+    puis vous republiez le site. <b>Rien ne se sauvegarde automatiquement en ligne</b> (pas de
+    base de données) : ce copier-coller est à refaire à chaque session d'édition.<br><br>
+    Non reliée à aucun menu du site. Pour la retirer définitivement, supprimez
+    <code>editeur.html</code>. Pour la désactiver temporairement, passez
+    <code>SITE_CONFIG.editorEnabled</code> à <code>false</code> dans <code>js/data.js</code>.
+  </div>
+
+  <nav class="tabs" id="editorTabs">
+    <button data-tab="config" class="active">Général</button>
+    <button data-tab="kingdoms">Royaumes</button>
+    <button data-tab="hierarchy">Hiérarchie</button>
+    <button data-tab="magies">Magies</button>
+    <button data-tab="lore">Lore</button>
+    <button data-tab="rules">Règlement</button>
+  </nav>
+
+  <section class="panel active-panel" data-panel="config"></section>
+  <section class="panel" data-panel="kingdoms"></section>
+  <section class="panel" data-panel="hierarchy"></section>
+  <section class="panel" data-panel="magies"></section>
+  <section class="panel" data-panel="lore"></section>
+  <section class="panel" data-panel="rules"></section>
+
+  <div class="generate-zone">
+    <button class="download-btn" id="downloadBtn">Générer data.js</button>
+    <span id="downloadStatus"></span>
+    <div class="output-section" id="outputSection">
+      <div class="field">
+        <label>Contenu généré — cliquez dans le champ, Ctrl+A puis Ctrl+C (ou le bouton
+          ci-dessous), puis collez dans js/data.js</label>
+        <textarea id="outputTextarea" readonly onclick="this.select()"></textarea>
+      </div>
+      <button class="download-btn secondary" id="copyOutputBtn" type="button">Copier le texte</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+/* ============================================================
+   Logique de l'editeur (auto-contenue, non utilisee par le reste
+   du site). Site mono-langue : chaque champ ecrit sa valeur dans
+   .fr ET .en a la fois, pour garder la structure bilingue de
+   data.js coherente si l'anglais est reactive un jour.
+   ============================================================ */
+
+function esc(str) {
+  return String(str ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+const ABILITY_LABELS = { autoAttack: 'Auto-attaque', dps: 'Sort DPS', utility: 'Sort utilitaire', ultimate: 'Ultime' };
+
+/* ---------- 0. Diagnostic de chargement des donnees ----------
+   Confirme immediatement, a l'ecran, que js/data.js a bien ete lu.
+   Si ce message affiche une erreur, le probleme vient de data.js
+   (fichier absent, renomme, ou erreur de syntaxe) et non de cette page. */
+(function checkDataLoaded() {
+  const el = document.getElementById('loadStatus');
+  try {
+    const required = { SITE_CONFIG, UI_STRINGS, KINGDOMS, KINGDOM_ROLES, MAGIC_RARITIES, MAGIES, LORE_INTRO, LORE_EVENTS, RULES };
+    for (const [name, val] of Object.entries(required)) {
+      if (typeof val === 'undefined') throw new Error(name + ' est introuvable dans js/data.js');
+    }
+    el.className = 'ok';
+    el.textContent = `Données chargées correctement : ${KINGDOMS.length} royaumes, ${MAGIES.length} magies, ${LORE_EVENTS.length} événements de chronique, ${RULES.length} catégories de règlement.`;
+  } catch (err) {
+    el.className = 'error';
+    el.textContent = 'Erreur au chargement de js/data.js : ' + err.message + '. Vérifiez que ce fichier editeur.html est bien dans le même dossier que js/data.js.';
+  }
+})();
+
+function renderConfigPanel() {
+  document.querySelector('[data-panel="config"]').innerHTML = `
+    <div class="field"><label>Nom du serveur</label><input data-path="SITE_CONFIG.serverName" value="${esc(SITE_CONFIG.serverName)}"></div>
+    <div class="field"><label>Accroche</label><input data-path="SITE_CONFIG.tagline.fr,SITE_CONFIG.tagline.en" value="${esc(SITE_CONFIG.tagline.fr)}"></div>
+    <div class="field"><label>Lien d'invitation Discord</label><input data-path="SITE_CONFIG.discordInvite" value="${esc(SITE_CONFIG.discordInvite)}"></div>
+    <div class="field"><label>Adresse IP du serveur</label><input data-path="SITE_CONFIG.serverIP" value="${esc(SITE_CONFIG.serverIP)}"></div>
+    <div class="field"><label>Note sous l'IP</label><input data-path="SITE_CONFIG.serverNote.fr,SITE_CONFIG.serverNote.en" value="${esc(SITE_CONFIG.serverNote.fr)}"></div>
+    <div class="field"><label>Lien boutique (externe)</label><input data-path="SITE_CONFIG.shopUrl" value="${esc(SITE_CONFIG.shopUrl)}"></div>
+    <div class="field"><label>Lien YouTube</label><input data-path="SITE_CONFIG.youtubeUrl" value="${esc(SITE_CONFIG.youtubeUrl)}"></div>
+    <div class="field"><label>Lien TikTok</label><input data-path="SITE_CONFIG.tiktokUrl" value="${esc(SITE_CONFIG.tiktokUrl)}"></div>
+    <div class="field"><label>Volume musique par défaut (0-100)</label><input type="number" min="0" max="100" data-path="SITE_CONFIG.musicVolumeDefault" value="${SITE_CONFIG.musicVolumeDefault}"></div>
+  `;
+}
+
+function renderKingdomsPanel() {
+  document.querySelector('[data-panel="kingdoms"]').innerHTML = KINGDOMS.map((k, i) => `
+    <details class="accordion" open>
+      <summary>${k.symbol} ${esc(k.name.fr)}</summary>
+      <div class="accordion-body">
+        <div class="field"><label>Nom</label><input data-path="KINGDOMS.${i}.name.fr,KINGDOMS.${i}.name.en" value="${esc(k.name.fr)}"></div>
+        <div class="field"><label>Description</label><textarea data-path="KINGDOMS.${i}.description.fr,KINGDOMS.${i}.description.en">${esc(k.description.fr)}</textarea></div>
+      </div>
+    </details>
+  `).join('');
+}
+
+function renderHierarchyPanel() {
+  document.querySelector('[data-panel="hierarchy"]').innerHTML = KINGDOM_ROLES.map((entry, ki) => {
+    const k = KINGDOMS.find((kk) => kk.id === entry.kingdom);
+    const referentHTML = entry.rpReferent ? `
+      <div class="role-edit-block">
+        <div class="role-edit-title">${esc(entry.rpReferent.title.fr)}</div>
+        <div class="field"><label>Joueur</label><input data-path="KINGDOM_ROLES.${ki}.rpReferent.players.0.fr,KINGDOM_ROLES.${ki}.rpReferent.players.0.en" value="${esc(entry.rpReferent.players[0].fr)}"></div>
+      </div>` : '';
+    const rolesHTML = entry.roles.map((role, ri) => {
+      if (role.type === 'tree') {
+        return `
+      <div class="role-edit-block">
+        <div class="role-edit-title">${esc(role.title.fr)}</div>
+        <div class="field"><label>${esc(role.root.role.fr)}</label>
+          <input data-path="KINGDOM_ROLES.${ki}.roles.${ri}.root.name.fr,KINGDOM_ROLES.${ki}.roles.${ri}.root.name.en" value="${esc(role.root.name.fr)}"></div>
+        ${role.children.map((c, ci) => `
+          <div class="field"><label>${esc(c.role.fr)}</label>
+            <input data-path="KINGDOM_ROLES.${ki}.roles.${ri}.children.${ci}.name.fr,KINGDOM_ROLES.${ki}.roles.${ri}.children.${ci}.name.en" value="${esc(c.name.fr)}"></div>`).join('')}
+      </div>`;
+      }
+      return `
+      <div class="role-edit-block">
+        <div class="role-edit-title">${esc(role.title.fr)}</div>
+        ${role.players.map((p, pi) => `
+          <div class="field">
+            <label>${role.players.length > 1 ? 'Membre ' + (pi + 1) : 'Joueur'}</label>
+            <input data-path="KINGDOM_ROLES.${ki}.roles.${ri}.players.${pi}.fr,KINGDOM_ROLES.${ki}.roles.${ri}.players.${pi}.en" value="${esc(p.fr)}">
+          </div>`).join('')}
+      </div>`;
+    }).join('');
+    const companiesHTML = entry.companies ? `
+      <div class="rarity-edit-title" style="margin-top:18px;">Compagnies</div>
+      ${entry.companies.map((c, ci) => `
+        <div class="role-edit-block">
+          <div class="role-edit-title">${esc(c.name.fr)}</div>
+          <div class="field"><label>Capitaine</label><input data-path="KINGDOM_ROLES.${ki}.companies.${ci}.captain.fr,KINGDOM_ROLES.${ki}.companies.${ci}.captain.en" value="${esc(c.captain.fr)}"></div>
+          <div class="field"><label>Vice-Capitaine</label><input data-path="KINGDOM_ROLES.${ki}.companies.${ci}.viceCaptain.fr,KINGDOM_ROLES.${ki}.companies.${ci}.viceCaptain.en" value="${esc(c.viceCaptain.fr)}"></div>
+          <div class="field"><label>Nombre d'étoiles (score, sans limite — en attendant la base de données)</label>
+            <input type="number" min="0" step="1" data-path="KINGDOM_ROLES.${ki}.companies.${ci}.stars" value="${Number(c.stars) || 0}">
+          </div>
+        </div>`).join('')}
+    ` : '';
+    return `
+      <details class="accordion" open>
+        <summary>${k ? k.symbol : ''} ${esc(k ? k.name.fr : entry.kingdom)}</summary>
+        <div class="accordion-body">${referentHTML}${rolesHTML}${companiesHTML}</div>
+      </details>`;
+  }).join('');
+}
+
+function renderMagiesPanel() {
+  document.querySelector('[data-panel="magies"]').innerHTML = MAGIC_RARITIES.map((rarity) => {
+    const items = MAGIES.map((m, i) => ({ m, i })).filter((x) => x.m.rarity === rarity.id);
+    if (!items.length) return '';
+    return `
+      <div class="rarity-edit-title" style="color:${rarity.color}">${esc(rarity.label.fr)}</div>
+      ${items.map(({ m, i }) => `
+        <details class="accordion">
+          <summary>${m.rarity === 'secret' ? '??? (secret) — ' + esc(m.name.fr) : esc(m.name.fr)}</summary>
+          <div class="accordion-body">
+            <div class="field"><label>Nom</label><input data-path="MAGIES.${i}.name.fr,MAGIES.${i}.name.en" value="${esc(m.name.fr)}"></div>
+            <div class="field"><label>Description</label><textarea data-path="MAGIES.${i}.description.fr,MAGIES.${i}.description.en">${esc(m.description.fr)}</textarea></div>
+            ${Object.keys(ABILITY_LABELS).map((key) => `
+              <div class="field"><label>${ABILITY_LABELS[key]}</label><textarea data-path="MAGIES.${i}.abilities.${key}.fr,MAGIES.${i}.abilities.${key}.en">${esc(m.abilities[key].fr)}</textarea></div>
+            `).join('')}
+          </div>
+        </details>`).join('')}
+    `;
+  }).join('');
+}
+
+function renderLorePanel() {
+  let html = '<div class="rarity-edit-title">Contexte (paragraphes)</div>';
+  html += LORE_INTRO.map((p, i) => `
+    <div class="field"><label>Paragraphe ${i + 1}</label><textarea data-path="LORE_INTRO.${i}.fr,LORE_INTRO.${i}.en">${esc(p.fr)}</textarea></div>`).join('');
+  html += '<div class="rarity-edit-title">Chroniques (la première ligne = l\'événement le plus récent)</div>';
+  html += LORE_EVENTS.map((e, i) => `
+    <details class="accordion" open>
+      <summary>${esc(e.date)} — ${esc(e.title.fr)}</summary>
+      <div class="accordion-body">
+        <div class="field"><label>Date / chapitre</label><input data-path="LORE_EVENTS.${i}.date" value="${esc(e.date)}"></div>
+        <div class="field"><label>Titre</label><input data-path="LORE_EVENTS.${i}.title.fr,LORE_EVENTS.${i}.title.en" value="${esc(e.title.fr)}"></div>
+        <div class="field"><label>Description</label><textarea data-path="LORE_EVENTS.${i}.description.fr,LORE_EVENTS.${i}.description.en">${esc(e.description.fr)}</textarea></div>
+      </div>
+    </details>`).join('');
+  document.querySelector('[data-panel="lore"]').innerHTML = html;
+}
+
+function renderRulesPanel() {
+  document.querySelector('[data-panel="rules"]').innerHTML = RULES.map((cat, ci) => `
+    <details class="accordion" open>
+      <summary>${esc(cat.category.fr)}</summary>
+      <div class="accordion-body">
+        <div class="field"><label>Titre catégorie</label><input data-path="RULES.${ci}.category.fr,RULES.${ci}.category.en" value="${esc(cat.category.fr)}"></div>
+        ${cat.rules.map((r, ri) => `
+          <div class="field"><label>Règle ${ri + 1}</label><textarea data-path="RULES.${ci}.rules.${ri}.fr,RULES.${ci}.rules.${ri}.en">${esc(r.fr)}</textarea></div>`).join('')}
+      </div>
+    </details>`).join('');
+}
+
+/* ---------- collecte + generation du fichier ---------- */
+function setPath(obj, path, value) {
+  const keys = path.split('.');
+  let cur = obj;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const k = /^\d+$/.test(keys[i]) ? Number(keys[i]) : keys[i];
+    cur = cur[k];
+  }
+  const lastKey = /^\d+$/.test(keys[keys.length - 1]) ? Number(keys[keys.length - 1]) : keys[keys.length - 1];
+  cur[lastKey] = value;
+}
+
+function collectFormData() {
+  const data = {
+    SITE_CONFIG: JSON.parse(JSON.stringify(SITE_CONFIG)),
+    KINGDOMS: JSON.parse(JSON.stringify(KINGDOMS)),
+    KINGDOM_ROLES: JSON.parse(JSON.stringify(KINGDOM_ROLES)),
+    MAGIES: JSON.parse(JSON.stringify(MAGIES)),
+    LORE_INTRO: JSON.parse(JSON.stringify(LORE_INTRO)),
+    LORE_EVENTS: JSON.parse(JSON.stringify(LORE_EVENTS)),
+    RULES: JSON.parse(JSON.stringify(RULES)),
+  };
+  document.querySelectorAll('[data-path]').forEach((el) => {
+    const val = el.type === 'number' ? Number(el.value) : el.value;
+    el.dataset.path.split(',').forEach((p) => setPath(data, p.trim(), val));
+  });
+  return data;
+}
+
+function buildFileContent(data) {
+  const ts = new Date().toLocaleString('fr-FR');
+  return `/* ===========================================================
+   data.js -- genere par l'editeur visuel (editeur.html)
+   le ${ts}
+   Structure identique a l'original (memes noms de variables),
+   directement utilisable : remplacez tout le contenu de
+   js/data.js par ce texte.
+   =========================================================== */
+
+const SITE_CONFIG = ${JSON.stringify(data.SITE_CONFIG, null, 2)};
+
+const UI_STRINGS = ${JSON.stringify(UI_STRINGS, null, 2)};
+
+const KINGDOMS = ${JSON.stringify(data.KINGDOMS, null, 2)};
+
+const KINGDOM_ROLES = ${JSON.stringify(data.KINGDOM_ROLES, null, 2)};
+
+const MAGIC_RARITIES = ${JSON.stringify(MAGIC_RARITIES, null, 2)};
+
+const MAGIES = ${JSON.stringify(data.MAGIES, null, 2)};
+
+const LORE_INTRO = ${JSON.stringify(data.LORE_INTRO, null, 2)};
+
+const LORE_EVENTS = ${JSON.stringify(data.LORE_EVENTS, null, 2)};
+
+const RULES = ${JSON.stringify(data.RULES, null, 2)};
+`;
+}
+
+/* ---------- Generation : tente le telechargement automatique ET affiche
+   toujours le texte a l'ecran (copier-coller garanti, quel que soit le
+   navigateur ou le contexte d'ouverture de la page). ---------- */
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const statusEl = document.getElementById('downloadStatus');
+  const outputSection = document.getElementById('outputSection');
+  const textarea = document.getElementById('outputTextarea');
+  statusEl.className = '';
+
+  let content;
+  try {
+    const data = collectFormData();
+    content = buildFileContent(data);
+  } catch (err) {
+    statusEl.className = 'is-error';
+    statusEl.textContent = 'Erreur pendant la lecture des champs : ' + err.message;
+    console.error(err);
+    return;
+  }
+
+  // Affiche toujours le texte, quel que soit le resultat du telechargement automatique
+  textarea.value = content;
+  outputSection.style.display = 'block';
+  outputSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  let autoDownloadWorked = false;
+  try {
+    const blob = new Blob([content], { type: 'text/javascript' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'data.js';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    autoDownloadWorked = true;
+  } catch (err) {
+    console.warn('Telechargement automatique indisponible ici :', err);
+  }
+
+  statusEl.className = 'is-ok';
+  statusEl.textContent = autoDownloadWorked
+    ? 'Fichier généré. Le téléchargement automatique a été tenté (vérifiez votre dossier Téléchargements) — et le texte est aussi affiché ci-dessous par sécurité.'
+    : 'Fichier généré. Le téléchargement automatique n\'est pas disponible ici : copiez le texte ci-dessous avec le bouton, ou sélectionnez-le à la main (clic dans le champ puis Ctrl+A, Ctrl+C).';
+});
+
+document.getElementById('copyOutputBtn').addEventListener('click', async () => {
+  const textarea = document.getElementById('outputTextarea');
+  const btn = document.getElementById('copyOutputBtn');
+  const original = btn.textContent;
+  try {
+    await navigator.clipboard.writeText(textarea.value);
+    btn.textContent = 'Copié !';
+  } catch (err) {
+    textarea.select();
+    btn.textContent = 'Sélectionné — faites Ctrl+C';
+  }
+  setTimeout(() => { btn.textContent = original; }, 2200);
+});
+
+document.getElementById('editorTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-tab]');
+  if (!btn) return;
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active-panel', p.dataset.panel === btn.dataset.tab));
+});
+
+/* ---------- Interrupteur rapide (SITE_CONFIG.editorEnabled dans js/data.js) ---------- */
+if (typeof SITE_CONFIG !== 'undefined' && SITE_CONFIG.editorEnabled === false) {
+  document.querySelector('.wrap').innerHTML = `
+    <h1>Éditeur <span>désactivé</span></h1>
+    <div class="warning">
+      Cet outil est actuellement désactivé. Dans <code>js/data.js</code>, tout en haut de
+      <code>SITE_CONFIG</code>, repassez <code>editorEnabled</code> à <code>true</code> pour
+      le réactiver.
+    </div>`;
+} else if (typeof SITE_CONFIG !== 'undefined') {
+  try {
+    renderConfigPanel();
+    renderKingdomsPanel();
+    renderHierarchyPanel();
+    renderMagiesPanel();
+    renderLorePanel();
+    renderRulesPanel();
+  } catch (err) {
+    console.error('Erreur au rendu des panneaux :', err);
+    document.querySelector('.tabs').insertAdjacentHTML('afterend', `<div class="warning" style="border-color:var(--red);color:var(--red);">Erreur pendant l'affichage des champs : ${esc(err.message)}. Ouvrez la console du navigateur (F12) pour le détail complet.</div>`);
+  }
+}
+</script>
+</body>
+</html>

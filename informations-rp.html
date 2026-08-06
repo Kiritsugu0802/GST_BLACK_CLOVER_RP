@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informations RP — GST - Black Clover RP</title>
+<meta name="description" content="La hiérarchie de chaque royaume et les 21 magies du serveur GST - Black Clover RP, classées par rareté.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2306060e'/%3E%3Cpath d='M50 18 L78 50 L50 82 L22 50 Z' fill='%23c9974e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="rp">
+
+<div class="starfield" id="starfield" aria-hidden="true"></div>
+<header class="nav" id="site-nav"></header>
+<nav class="page-toc" id="pageToc" aria-label="Sommaire"></nav>
+
+<main>
+
+  <section class="page-hero">
+    <div class="container">
+      <span class="hero-kicker reveal" data-i18n="rp_hero_kicker">Informations RP</span>
+      <h1 class="section-title reveal" data-i18n="rp_hero_title">Le monde, sa magie, sa structure</h1>
+      <p class="section-desc reveal" data-i18n="rp_hero_desc">Tout ce qu'il faut savoir avant d'incarner votre personnage.</p>
+    </div>
+  </section>
+
+  <!-- ============ HIERARCHIE & GRADES ============
+       Contenu : KINGDOM_ROLES dans js/data.js (section 4).
+       Une fiche par royaume : referent RP (encadre), roles, puis
+       les compagnies (Clover / Spade uniquement, avec logo). -->
+  <section id="hierarchie">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-kicker" data-i18n="hierarchy_kicker">Structure</span>
+        <h2 class="section-title" data-i18n="hierarchy_title">Hiérarchie &amp; Grades</h2>
+        <p class="section-desc" data-i18n="hierarchy_desc">Les dirigeants et figures majeures de chaque royaume.</p>
+      </div>
+      <div class="hierarchy-grid" id="hierarchyContainer"></div>
+    </div>
+  </section>
+
+  <!-- ============ MAGIE — 21 magies par rarete ============
+       Contenu : MAGIC_RARITIES + MAGIES dans js/data.js (sections 5 et 6).
+       Clic sur une carte = fenetre avec description + 4 sorts. -->
+  <section id="magie">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-kicker" data-i18n="magie_kicker">Système</span>
+        <h2 class="section-title" data-i18n="magie_title">Magie</h2>
+        <p class="section-desc" data-i18n="magie_desc">Les 21 types de magie recensés sur le serveur, classés par rareté. Cliquez sur une magie pour voir le détail de ses sorts.</p>
+      </div>
+      <div id="magiesContainer"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer" id="site-footer"></footer>
+
+<!-- Modale : detail d'une magie (ouverte en cliquant sur une carte magie) -->
+<div class="modal" id="magicModal">
+  <div class="modal-backdrop"></div>
+  <div class="modal-card modal-card-wide">
+    <button class="modal-close" aria-label="Fermer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="magic-modal-rarity"></div>
+    <h3 class="modal-title"></h3>
+    <p class="magic-modal-desc" style="margin-top:14px;"></p>
+    <div class="magic-abilities"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lore — GST - Black Clover RP</title>
+<meta name="description" content="Les dernières chroniques, la carte interactive des quatre royaumes, et le contexte de base du lore de GST - Black Clover RP.">
+<meta property="og:title" content="Lore — GST - Black Clover RP">
+<meta property="og:image" content="assets/images/carte-royaumes.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2306060e'/%3E%3Cpath d='M50 18 L78 50 L50 82 L22 50 Z' fill='%23c9974e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="lore">
+
+<div class="starfield" id="starfield" aria-hidden="true"></div>
+<header class="nav" id="site-nav"></header>
+<nav class="page-toc" id="pageToc" aria-label="Sommaire"></nav>
+
+<main>
+
+  <section class="page-hero">
+    <div class="container">
+      <span class="hero-kicker reveal" data-i18n="lore_hero_kicker">Lore</span>
+      <h1 class="section-title reveal" data-i18n="lore_hero_title">La genèse des quatre royaumes</h1>
+      <p class="section-desc reveal" data-i18n="lore_hero_desc">L'histoire qui précède votre arrivée.</p>
+    </div>
+  </section>
+
+  <!-- ============ CHRONIQUES (en premier) ============
+       Contenu : LORE_EVENTS dans js/data.js (section 8).
+       Seuls les 2 evenements les plus recents (en haut de la liste)
+       sont visibles par defaut ; le bouton affiche le reste.
+       Cliquer sur un evenement ouvre son detail dans le panneau lateral. -->
+  <section id="chroniques">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-kicker" data-i18n="chronicles_kicker">Suite de l'histoire</span>
+        <h2 class="section-title" data-i18n="chronicles_title">Chroniques</h2>
+        <p class="section-desc" data-i18n="chronicles_desc">Les derniers événements marquants. Cliquez sur un événement pour lire son détail.</p>
+      </div>
+      <div class="timeline" id="loreTimeline"></div>
+      <div class="timeline-toggle-wrap" id="loreTimelineToggleWrap"></div>
+    </div>
+  </section>
+
+  <!-- ============ CARTE INTERACTIVE ============
+       Image : assets/images/carte-royaumes.png
+       Zones cliquables : KINGDOMS[].mapHotspot dans js/data.js (section 3)
+       -> x / y = position du centre en % ; radius = taille de la zone en %. -->
+  <section id="carte">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-kicker" data-i18n="map_kicker">Carte du monde</span>
+        <h2 class="section-title" data-i18n="map_title">Explorez les territoires</h2>
+        <p class="section-desc" data-i18n="map_desc">Survolez ou touchez un royaume pour le repérer, cliquez pour en savoir plus.</p>
+      </div>
+
+      <div class="reveal">
+        <div class="map-wrap" id="mapWrap">
+          <img src="assets/images/carte-royaumes.png" alt="Carte des quatre royaumes de GST - Black Clover RP" id="mapImage">
+          <div class="map-hotspots" id="mapHotspots"></div>
+        </div>
+        <p class="map-hint" id="mapHint">Survolez ou touchez un royaume pour en savoir plus</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTEXTE DU LORE (en dernier) ============
+       Contenu : LORE_INTRO dans js/data.js (section 7) -->
+  <!-- ============ CONTEXTE DU LORE (en dernier) ============
+       Contenu texte : LORE_INTRO dans js/data.js (section 7).
+       Zone video : en attendant une vraie video explicative, l'image
+       assets/images/lore/video-placeholder.png la simule. Remplacez
+       ce bloc par un vrai lecteur (balise <video> ou iframe YouTube)
+       quand la video sera prete.
+       Fond : les 4 blasons de royaume, tres attenues, meme principe
+       que la carte en fond de l'accueil. -->
+  <section id="contexte">
+    <div class="kingdoms-bg-decor" aria-hidden="true">
+      <img src="assets/images/logos/pique.png" alt="" class="kbg kbg-1">
+      <img src="assets/images/logos/coeur.png" alt="" class="kbg kbg-2">
+      <img src="assets/images/logos/trefle.png" alt="" class="kbg kbg-3">
+      <img src="assets/images/logos/diamant.png" alt="" class="kbg kbg-4">
+    </div>
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-kicker" data-i18n="lore_context_kicker">Contexte</span>
+        <h2 class="section-title" data-i18n="lore_context_title">Aux origines du monde</h2>
+      </div>
+
+      <div class="video-placeholder reveal">
+        <img src="assets/images/lore/video-placeholder.png" alt="Illustration à venir : vidéo du lore" class="video-placeholder-img">
+        <div class="video-placeholder-overlay">
+          <span class="video-placeholder-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+          <span class="video-placeholder-label">Vidéo du lore — à venir</span>
+        </div>
+      </div>
+
+      <div class="lore-intro" id="loreIntro"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer" id="site-footer"></footer>
+
+<!-- Modale : fiche d'un royaume (ouverte en cliquant sur la carte) -->
+<div class="modal" id="kingdomModal">
+  <div class="modal-backdrop"></div>
+  <div class="modal-card">
+    <button class="modal-close" aria-label="Fermer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="modal-symbol"></div>
+    <h3 class="modal-title"></h3>
+    <span class="modal-ruler"></span>
+    <p class="modal-description"></p>
+  </div>
+</div>
+
+<!-- Panneau lateral : detail d'un evenement de chronique -->
+<div class="event-drawer-backdrop" id="eventDrawerBackdrop"></div>
+<div class="event-drawer" id="eventDrawer">
+  <button class="modal-close" aria-label="Fermer">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <span class="event-drawer-date"></span>
+  <h3 class="event-drawer-title"></h3>
+  <p class="event-drawer-desc"></p>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/map.js"></script>
+</body>
+</html>
